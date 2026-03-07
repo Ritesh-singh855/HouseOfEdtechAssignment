@@ -1,12 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Stack } from "expo-router";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { StatusBar } from "expo-status-bar";
 import { store, persistor } from "@/store";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+import { Sentry } from "@/lib/sentry";
+import { syncSavedAppIconOnLaunch } from "@/utils/appIcon";
 
-export default function RootLayout() {
+function RootLayout() {
+  useEffect(() => {
+    syncSavedAppIconOnLaunch();
+  }, []);
+
   return (
     <Provider store={store}>
       <PersistGate loading={<LoadingSpinner fullScreen message="Starting up..." />} persistor={persistor}>
@@ -21,3 +27,5 @@ export default function RootLayout() {
     </Provider>
   );
 }
+
+export default Sentry.wrap(RootLayout);

@@ -41,6 +41,20 @@
           "color": "#6366f1",
           "sounds": []
         }
+      ],
+      [
+        "expo-quick-actions/icon/plugin",
+        {
+          "logo_classic": {
+            "image": "./assets/logo-test-classic.png"
+          },
+          "logo_alt": {
+            "image": "./assets/logo-test-alt.png"
+          },
+          "logo_pro": {
+            "image": "./assets/logo-test-pro.png"
+          }
+        }
       ]
     ],
     "scheme": "learnhub",

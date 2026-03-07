@@ -1,10 +1,10 @@
-import React, { useRef, useCallback, useState } from "react";
+import React, { useRef, useCallback, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAppDispatch, useAppSelector } from "@/hooks/useRedux";
-import { selectSelectedCourse } from "@/store/selectors";
+import { selectAllCourses, selectSelectedCourse } from "@/store/selectors";
 import { enrollCourse } from "@/store/slices/coursesSlice";
 import type { WebViewMessage } from "@/types";
 
@@ -13,11 +13,18 @@ const HTML_SOURCE = require("../../assets/html/course-content.html");
 export default function CourseWebViewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const dispatch = useAppDispatch();
-  const course = useAppSelector(selectSelectedCourse);
+  const selectedCourse = useAppSelector(selectSelectedCourse);
+  const allCourses = useAppSelector(selectAllCourses);
   const webViewRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const routeCourseId = typeof id === "string" ? id : "";
+
+  const course = useMemo(() => {
+    if (selectedCourse?.id === routeCourseId) return selectedCourse;
+    return allCourses.find((item) => item.id === routeCourseId) ?? null;
+  }, [selectedCourse, allCourses, routeCourseId]);
 
   const sendCourseData = useCallback(() => {
     if (!course || !webViewRef.current) return;

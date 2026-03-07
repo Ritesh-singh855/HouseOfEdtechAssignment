@@ -80,6 +80,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} />,
         }}
       />
+      <Tabs.Screen
+        name="dashboard"
+        options={{
+          title: "Dashboard",
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🐞" focused={focused} />,
+        }}
+      />
     </Tabs>
   );
 }

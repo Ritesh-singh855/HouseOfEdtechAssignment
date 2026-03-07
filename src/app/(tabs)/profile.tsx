@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -21,6 +21,9 @@ import {
 } from "@/store/selectors";
 import { setTheme } from "@/store/slices/preferencesSlice";
 import { OfflineBanner } from "@/components/common/OfflineBanner";
+import { Sentry } from "@/lib/sentry";
+import * as AppIcon from "expo-quick-actions/icon";
+import { getSavedAppIcon, setAndPersistAppIcon } from "@/utils/appIcon";
 
 export default function ProfileScreen() {
   const dispatch = useAppDispatch();
@@ -30,6 +33,21 @@ export default function ProfileScreen() {
   const theme = useAppSelector(selectTheme);
   const notificationsEnabled = useAppSelector(selectNotificationsEnabled);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [currentIcon, setCurrentIcon] = useState<string>("default");
+
+  const iconOptions: Array<{ label: string; value: string }> = [
+    { label: "Classic", value: "logo_classic" },
+    { label: "Alt", value: "logo_alt" },
+    { label: "Pro", value: "logo_pro" },
+  ];
+
+  useEffect(() => {
+    getSavedAppIcon()
+      .then((icon) => {
+        if (icon) setCurrentIcon(icon);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleLogout = useCallback(() => {
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
@@ -57,6 +75,29 @@ export default function ProfileScreen() {
     { label: "Light", value: "light" },
     { label: "Dark", value: "dark" },
   ];
+
+  const handleChangeIcon = useCallback(async (icon: string) => {
+    if (!AppIcon.isSupported || !AppIcon.setIcon) {
+      Alert.alert(
+        "Not supported",
+        "Dynamic icon change is not supported in Expo Go. Use a development build."
+      );
+      return;
+    }
+
+    try {
+      const didApply = await setAndPersistAppIcon(icon);
+      if (!didApply) {
+        Alert.alert("Failed", "Could not change app icon.");
+        return;
+      }
+      setCurrentIcon(icon);
+      Alert.alert("Icon changed", `App logo switched to ${icon}.`);
+    } catch (error) {
+      Sentry.captureException(error);
+      Alert.alert("Failed", "Could not change app icon.");
+    }
+  }, []);
 
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
@@ -143,6 +184,34 @@ export default function ProfileScreen() {
               <View className={`w-4 h-4 rounded-full bg-white ${notificationsEnabled ? "" : "mr-auto ml-0.5"}`} />
             </View>
           </View>
+        </View>
+
+        <View className="mx-6 bg-surface-secondary rounded-2xl p-5 mb-6">
+          <Text className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-4">
+            App Logo
+          </Text>
+          <Text className="text-slate-400 text-xs leading-5 mb-3">
+            Choose one of the 3 test logos. On Android, app may relaunch after change.
+          </Text>
+          <View className="gap-2">
+            {iconOptions.map((option) => (
+              <TouchableOpacity
+                key={option.value}
+                onPress={() => handleChangeIcon(option.value)}
+                activeOpacity={0.85}
+                className={`py-3 rounded-xl items-center border ${
+                  currentIcon === option.value
+                    ? "bg-emerald-500/30 border-emerald-400"
+                    : "bg-surface border-surface-tertiary"
+                }`}
+              >
+                <Text className="text-white font-semibold">Use {option.label} Logo</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text className="text-slate-300 text-xs mt-3">
+            Current selection: <Text className="text-white">{currentIcon}</Text>
+          </Text>
         </View>
 
         <View className="mx-6">
